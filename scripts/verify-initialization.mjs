@@ -10,6 +10,7 @@ const git = (...args) =>
   execFileSync('git', ['-c', `safe.directory=${root}`, '-C', root, ...args], {
     encoding: 'utf8',
   }).trim();
+const deleted = new Set(git('ls-files', '--deleted', '-z').split('\0'));
 const files = git(
   'ls-files',
   '--cached',
@@ -18,7 +19,7 @@ const files = git(
   '-z',
 )
   .split('\0')
-  .filter(Boolean);
+  .filter((file) => file && !deleted.has(file));
 
 for (const file of files) {
   assert.ok(
