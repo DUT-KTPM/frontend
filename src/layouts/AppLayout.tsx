@@ -34,6 +34,9 @@ export function AppLayout() {
                   Quản lý nhân viên
                 </NavLink>
               )}
+              <NavLink className="button-quiet" to="/orders">
+                Đơn hàng
+              </NavLink>
               <NavLink className="button-quiet" to="/account">
                 Tài khoản của tôi
               </NavLink>
