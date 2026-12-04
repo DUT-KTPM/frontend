@@ -37,6 +37,19 @@ export function AppLayout() {
               <NavLink className="button-quiet" to="/orders">
                 Đơn hàng
               </NavLink>
+              <NavLink className="button-quiet" to="/tables">
+                Bàn
+              </NavLink>
+              {user.role === 'MANAGER' && (
+                <>
+                  <NavLink className="button-quiet" to="/billing/invoices">
+                    Hóa đơn
+                  </NavLink>
+                  <NavLink className="button-quiet" to="/billing/revenue">
+                    Doanh thu
+                  </NavLink>
+                </>
+              )}
               <NavLink className="button-quiet" to="/account">
                 Tài khoản của tôi
               </NavLink>

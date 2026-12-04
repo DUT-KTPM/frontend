@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { apiErrorCode } from '../api/client';
+import { readCheckoutSession } from '../features/billing/checkout-session';
 import {
   addOrderItem,
   cancelOrder,
@@ -78,6 +79,8 @@ function OrderDetail({
   }
 
   const editable = isStaff && order?.status === 'OPEN' && !order.isCheckingOut;
+  const checkoutSession =
+    order && isStaff ? readCheckoutSession(order.id) : null;
 
   async function save(
     change: (current: Order) => Promise<Order>,
@@ -161,6 +164,16 @@ function OrderDetail({
               : orderStatusLabels[order.status]}
           </span>
         )}
+        {order &&
+          isStaff &&
+          (checkoutSession || (editable && order.items.length > 0)) && (
+            <Link
+              className="button-primary"
+              to={`/orders/${order.id}/checkout`}
+            >
+              {checkoutSession ? 'Xem giao dịch' : 'Thanh toán'}
+            </Link>
+          )}
       </header>
       {actionError && (
         <p className="feedback-error" role="alert">
