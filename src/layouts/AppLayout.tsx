@@ -37,6 +37,9 @@ export function AppLayout() {
               <NavLink className="button-quiet" to="/orders">
                 Đơn hàng
               </NavLink>
+              <NavLink className="button-quiet" to="/products">
+                Thực đơn
+              </NavLink>
               <NavLink className="button-quiet" to="/tables">
                 Bàn
               </NavLink>
