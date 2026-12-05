@@ -2,6 +2,8 @@
 
 React/TypeScript frontend for Coffee Shop Management System. The User Service screens cover login and logout for Manager and Staff, plus employee account management for Manager.
 
+Menu Service screens cover product browsing for both roles and product management for Manager.
+
 ## Install and run
 
 Use Node.js **24.21.0 LTS** and npm **11.19.0** (same as backend scaffolds; see .nvmrc/.node-version).
@@ -34,6 +36,19 @@ Manager creates employee accounts after signing in. The token lives in React mem
 
 To use these screens with real accounts, start [User Service in business mode](../user-service/README.md#start-business-mode), provision the initial Manager, and run the [public Gateway](../infrastructure/gateway/README.md). The login screen loads while the services are offline, and submitting credentials then displays a connection error.
 
+## Menu / Products screens
+
+- `/products`: signed-in Manager and Staff can search by name, filter by fixed category and selling status, and browse pages of 20 products. Manager can create products here.
+- `/products/:productId`: both roles can read product details; Manager can edit information/prices and confirm stopping or resuming sales.
+
+Menu uses only the five public product endpoints through the shared Gateway Axios instance. Searches use `search`; category is DRINK/CAKE/SNACK. A new product is AVAILABLE. There is no delete or category management action. Prices are safe positive integer VND; names contain 1–150 Unicode code points. Information PATCH sends only changed fields and rejects an empty body; status uses its dedicated endpoint. Optional text distinguishes omitted values (unchanged), `null` (no description/image), and empty strings. The form's “Không có mô tả/ảnh” choices explicitly send `null`.
+
+Backend checks current roles and account status. As with employee management, UNAUTHORIZED, ACCOUNT_LOCKED and FORBIDDEN end the local session. Form inputs remain available after other request errors. Menu price/status edits do not change historical order snapshots. To exercise real product requests, run Menu Service in business mode along with User Service and the public Gateway.
+
+No test runner or `test` script is installed. Verify with typecheck, lint, format:check and build, plus browser checks against a running Gateway or explicitly mocked public responses. Mock checks do not establish live backend integration.
+
+`node scripts/verify-menu.mjs` runs focused offline assertions for form validation, changed-field PATCH bodies, the five public requests, response validation and error-code messages. It uses existing Vite and Node libraries without contacting a backend or adding a test framework.
+
 ## API configuration
 
 ```dotenv
@@ -64,9 +79,10 @@ src/
 ├── contexts/                     # authentication session and context
 ├── features/auth/                # public authentication API and wire types
 ├── features/users/               # employee API and account form
+├── features/menu/                # public product DTOs, API, validation and form
 ├── hooks/useAuth.ts
 ├── layouts/AppLayout.tsx
-├── pages/                        # login, account, employee directory and 404 pages
+├── pages/                        # route pages, including product directory/details
 ├── routes/AppRoutes.tsx
 ├── types/api.ts                  # public response/error/pagination envelopes
 ├── App.tsx
